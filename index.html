@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lernzielkontrolle: Vom Nektar zum Honig</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;background:#fff8e1;margin:0;color:#3e2a00}
+header{background:#f9a825;padding:20px;text-align:center;color:#3e2a00}
+header h1{margin:0;font-size:1.7em}
+main{max-width:820px;margin:20px auto;padding:0 15px}
+.progress{background:#ffe082;border-radius:10px;height:14px;overflow:hidden;margin-bottom:6px}
+.bar{background:#f57f17;height:100%;width:0;transition:width .4s}
+.info{text-align:right;font-size:.9em;margin-bottom:15px}
+.card{background:#fff;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.1);padding:22px}
+.topic{display:inline-block;background:#fff3c4;border:1px solid #f9a825;border-radius:20px;padding:3px 12px;font-size:.85em;margin-bottom:10px}
+.q{font-size:1.2em;font-weight:600;margin-bottom:15px}
+button.opt{display:block;width:100%;text-align:left;padding:12px 15px;margin:8px 0;border:2px solid #ffd54f;border-radius:10px;background:#fffdf5;font-size:1em;cursor:pointer}
+button.opt:hover:not(:disabled){background:#fff3c4}
+button.opt.wrong{border-color:#e53935;background:#ffebee}
+button.opt.right{border-color:#43a047;background:#e8f5e9}
+button.opt:disabled{cursor:default}
+.fb{margin-top:15px;padding:12px;border-radius:10px;display:none}
+.fb.tip{background:#fff3e0;border-left:5px solid #fb8c00;display:block}
+.fb.ok{background:#e8f5e9;border-left:5px solid #43a047;display:block}
+.fb.no{background:#ffebee;border-left:5px solid #e53935;display:block}
+.next{margin-top:15px;padding:10px 25px;background:#f57f17;color:#fff;border:none;border-radius:10px;font-size:1em;cursor:pointer;display:none}
+.end{text-align:center}
+.end h2{font-size:1.8em}
+.big{font-size:3em}
+</style>
+</head>
+<body>
+<header><h1>🐝 Vom Nektar zum Honig – Lernzielkontrolle</h1><p>Nutze dein Wissen aus dem Referat und die Stellwand!</p></header>
+<main>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="info" id="info"></div>
+<div class="card" id="card"></div>
+</main>
+<script>
+const fragen=[
+{t:"Ausgangsstoffe für Honig",q:"Aus welchen beiden Rohstoffen stellen Bienen Honig her?",o:["Pollen und Wasser","Nektar und Honigtau","Wachs und Propolis","Baumharz und Zucker"],r:1,tip:"Ein Rohstoff kommt aus den Blüten, der andere stammt von Läusen auf Pflanzen."},
+{t:"Ausgangsstoffe für Honig",q:"Wo befinden sich die Nektardrüsen (Nektarien) meistens?",o:["In den Wurzeln","In der Baumrinde","In der Blüte, häufig am Blütenboden","Nur an den Blatträndern"],r:2,tip:"Denke daran, wo die Biene hineinkriecht, wenn sie Nektar sammelt."},
+{t:"Ausgangsstoffe für Honig",q:"Was ist Honigtau?",o:["Morgentau auf Blüten","Eine zuckerhaltige Ausscheidung von Pflanzensaft saugenden Insekten wie Blattläusen","Ein Sekret aus den Drüsen der Biene","Flüssiger Honig im Bienenstock"],r:1,tip:"Honigtau wird nicht von der Pflanze direkt abgegeben, sondern von kleinen Insekten, die die Siebröhren anstechen."},
+{t:"Ausgangsstoffe für Honig",q:"Welche drei Hauptzucker kommen im Nektar vor?",o:["Fruchtzucker, Traubenzucker und Rohrzucker","Milchzucker, Malzzucker und Stärke","Nur Traubenzucker","Melezitose, Erlose und Stärke"],r:0,tip:"Einer davon heißt auch Saccharose und ist aus den beiden anderen zusammengesetzt."},
+{t:"Ernte durch Bienen",q:"Womit nimmt die Sammelbiene den Nektar auf?",o:["Mit den Beinen","Mit dem Stachel","Mit dem Rüssel","Mit den Flügeln"],r:2,tip:"Das Körperteil funktioniert wie ein Strohhalm am Kopf der Biene."},
+{t:"Ernte durch Bienen",q:"Wo transportiert die Biene den gesammelten Nektar nach Hause?",o:["In den Pollenhöschen","In der Honigblase","Im Mitteldarm","In der Kotblase"],r:1,tip:"Der Name des Organs enthält schon das Wort für das spätere Produkt."},
+{t:"Ernte durch Bienen",q:"Wie erfahren andere Bienen, wo es eine gute Tracht (Nahrungsquelle) gibt?",o:["Durch Summen in der Nacht","Durch die Tanzsprache","Durch Farbmarkierungen","Gar nicht, jede Biene sucht allein"],r:1,tip:"Die Sammelbiene bewegt sich auf der Wabe auf eine besondere Weise."},
+{t:"Ernte durch Bienen",q:"Was gibt die Biene schon beim Aufsaugen zum Nektar hinzu?",o:["Wachs","Wasser","Sekrete mit Enzymen aus ihren Drüsen (Speichel)","Blütenstaub aus den Höschen"],r:2,tip:"Diese Stoffe stammen vor allem aus der Futtersaftdrüse und verändern den Zucker."},
+{t:"Verarbeitung im Bienenstock",q:"Was passiert, wenn die Sammelbiene in den Stock zurückkommt?",o:["Sie lagert den Nektar sofort fertig in einer Zelle ein","Sie gibt den Nektar an Stockbienen weiter (Futterkette)","Sie frisst den gesamten Nektar selbst","Sie gibt den Nektar der Königin"],r:1,tip:"Der Nektar wandert von Biene zu Biene – wie bei einer Kette."},
+{t:"Verarbeitung im Bienenstock",q:"Wie viel Wasser darf reifer Honig höchstens enthalten?",o:["etwa 70 %","etwa 40 %","unter 18 %","gar kein Wasser"],r:2,tip:"Nektar hat 40–70 % Wasser. Reifer Honig hat viel weniger – unter 20 %."},
+{t:"Verarbeitung im Bienenstock",q:"Welches Enzym spaltet den Rohrzucker (Saccharose) in Frucht- und Traubenzucker?",o:["Invertase","Glucoseoxidase","Amylase","Prolin"],r:0,tip:"Der Name klingt nach „umdrehen/umwandeln“ (lateinisch: invertere)."},
+{t:"Verarbeitung im Bienenstock",q:"Wie trocknen die Bienen den Honig?",o:["Sie kochen ihn","Sie spannen ihn zwischen Mund und Rüssel auf, tragen ihn um und fächeln warme Luft","Sie legen ihn in die Sonne vor das Flugloch","Sie mischen Wachs hinein"],r:1,tip:"Es gibt eine aktive Trocknung (mit dem Mund) und eine passive Trocknung (durch die Stockluft)."},
+{t:"Verarbeitung im Bienenstock",q:"Woran erkennt man, dass der Honig in der Wabe reif ist?",o:["Die Zelle ist mit einem Wachsdeckel verschlossen (verdeckelt)","Der Honig ist weiß geworden","Die Zelle ist leer","Der Honig tropft aus der Wabe"],r:0,tip:"Die Bienen verschließen die Zelle erst, wenn der Honig fertig ist."},
+{t:"Bienenprodukte neben Honig",q:"Woraus bauen die Bienen ihre Waben?",o:["Aus Propolis","Aus Bienenwachs, das sie aus Wachsdrüsen am Hinterleib ausscheiden","Aus Holzfasern","Aus Pollen"],r:1,tip:"Das Produkt wird z. B. auch für Kerzen verwendet."},
+{t:"Bienenprodukte neben Honig",q:"Was ist Propolis?",o:["Der Futtersaft der Königin","Ein Kittharz, mit dem Bienen Ritzen abdichten und den Stock keimfrei halten","Das Bienengift","Getrockneter Honig"],r:1,tip:"Bienen sammeln dafür Harze von Baumknospen – es wirkt wie ein Klebstoff und Schutzmittel."},
+{t:"Bienenprodukte neben Honig",q:"Welches Bienenprodukt ist der besondere Futtersaft, mit dem die Königin ernährt wird?",o:["Gelée Royale","Bienenwachs","Honigtau","Blütenpollen"],r:0,tip:"Der Name ist französisch und bedeutet ungefähr „königliches Gelee“."}
+];
+let i=0,versuch=0,ersteRichtig=0;
+const card=document.getElementById('card');
+function zeige(){
+ versuch=0;const f=fragen[i];
+ document.getElementById('bar').style.width=(i/fragen.length*100)+'%';
+ document.getElementById('info').textContent='Frage '+(i+1)+' von '+fragen.length;
+ card.innerHTML='<span class="topic">'+f.t+'</span><div class="q">'+f.q+'</div>'+
+ f.o.map((o,k)=>'<button class="opt" data-k="'+k+'">'+String.fromCharCode(65+k)+') '+o+'</button>').join('')+
+ '<div class="fb" id="fb"></div><button class="next" id="next">Weiter ➜</button>';
+ card.querySelectorAll('.opt').forEach(b=>b.onclick=()=>antwort(b));
+ document.getElementById('next').onclick=()=>{i++;i<fragen.length?zeige():ende();};
+}
+const lob=["Super, richtig! 🐝","Klasse, genau so ist es! 🌼","Stark – du hast gut aufgepasst! 🍯","Richtig! Du bist fleißig wie eine Biene! 🐝"];
+function antwort(b){
+ const f=fragen[i],k=+b.dataset.k,fb=document.getElementById('fb');
+ if(k===f.r){
+  b.classList.add('right');card.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+  if(versuch===0)ersteRichtig++;
+  fb.className='fb ok';fb.textContent=versuch===0?lob[i%lob.length]:'Richtig! Mit dem Tipp hast du es geschafft – gut gemacht! 👍';
+  document.getElementById('next').style.display='inline-block';
+ }else if(versuch===0){
+  versuch=1;b.classList.add('wrong');b.disabled=true;
+  fb.className='fb tip';fb.innerHTML='💡 <b>Tipp:</b> '+f.tip+' Versuche es noch einmal!';
+ }else{
+  b.classList.add('wrong');card.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+  card.querySelectorAll('.opt')[f.r].classList.add('right');
+  fb.className='fb no';fb.innerHTML='Leider nicht. Die richtige Antwort ist grün markiert: <b>'+f.o[f.r]+'</b>. Schau dir diesen Punkt auf der Stellwand noch einmal an.';
+  document.getElementById('next').style.display='inline-block';
+ }
+}
+function ende(){
+ document.getElementById('bar').style.width='100%';document.getElementById('info').textContent='Geschafft!';
+ const n=fragen.length,q=ersteRichtig/n;
+ let msg=q>=0.9?"Hervorragend! Du bist ein echter Honig-Profi. Die Bienen wären stolz auf dich!":
+ q>=0.6?"Sehr gut gemacht! Du weißt schon richtig viel darüber, wie Honig entsteht. Weiter so!":
+ "Gut, dass du drangeblieben bist! Jede Biene fängt klein an – schau dir die Stellwand noch einmal an, dann klappt es beim nächsten Mal noch besser.";
+ card.innerHTML='<div class="end"><div class="big">🐝🍯🌼</div><h2>Fertig!</h2><p>Beim ersten Versuch richtig: <b>'+ersteRichtig+' von '+n+'</b></p><p>'+msg+'</p><button class="next" style="display:inline-block" onclick="i=0;ersteRichtig=0;zeige()">Nochmal spielen</button></div>';
+}
+zeige();
+</script>
+</body>
+</html>
